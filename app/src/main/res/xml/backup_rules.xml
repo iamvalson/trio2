@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pre-Android-12 backup rules (TransportBackupAgent). Settings/profile data lives in
+     DataStore under files/datastore/ and is safe to include in backups. -->
+<full-backup-content>
+    <include domain="file" path="datastore/" />
+</full-backup-content>

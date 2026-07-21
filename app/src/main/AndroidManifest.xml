@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Dangerous permission (Module A, Phase 3): voice command app launch. Requested
+         at runtime with an in-app rationale shown first — see VoiceCommandButton. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Module B, Phase 4. VIBRATE is a normal permission (auto-granted at install).
+         USE_FULL_SCREEN_INTENT backs the visual-alert overlay; it's auto-granted for
+         apps targeting this SDK level but Android 14+ lets the user revoke it from
+         Settings, worth checking during a demo if the full-screen alert doesn't appear. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+
+    <!-- Package visibility (Android 11+): lets PackageManager/LauncherApps enumerate
+         every launchable app for the drawer and favorites picker. Without this,
+         queryIntentActivities() would return an empty/filtered list on API 30+. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AccessLauncher">
+
+        <!-- HOME/DEFAULT (not LAUNCHER): this activity replaces the home screen,
+             so it must not also appear as its own icon in the app drawer.
+             launchMode="singleTask" + stateNotNeeded: repeated Home presses must
+             resume the one running instance rather than stacking new ones, and the
+             OS shouldn't spend time/memory persisting instance state for a
+             surface that's expected to stay resident. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:stateNotNeeded="true"
+            android:theme="@style/Theme.AccessLauncher">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Target of the full-screen intent posted by AccessNotificationListenerService.
+             showWhenLocked/turnScreenOn let it interrupt even a locked screen; not
+             exported since it's only ever launched from within this app's own process. -->
+        <activity
+            android:name=".ui.alert.VisualAlertActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.AccessLauncher" />
+
+        <!-- Special permission (Module B, Phase 4): BIND_NOTIFICATION_LISTENER_SERVICE
+             has no runtime request dialog. The user must grant it manually via
+             Settings > Notification access — see the "Notification access" row in
+             SettingsScreen, which explains why and links straight to that screen. -->
+        <service
+            android:name=".service.AccessNotificationListenerService"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- Special permission (Module A follow-up): BIND_ACCESSIBILITY_SERVICE has no
+             runtime request dialog either. The user enables this manually from
+             Settings > Accessibility, then assigns it to the Accessibility Button —
+             see the "System-wide voice navigation" row in SettingsScreen. -->
+        <service
+            android:name=".service.VoiceNavAccessibilityService"
+            android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/voice_nav_accessibility_service_config" />
+        </service>
+    </application>
+
+</manifest>

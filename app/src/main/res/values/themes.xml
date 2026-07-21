@@ -1,0 +1,6 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base app theme. Compose owns actual color/typography (ui/theme/Theme.kt);
+         this just satisfies the manifest's android:theme requirement and controls
+         the system splash/window background before Compose takes over. -->
+    <style name="Theme.AccessLauncher" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

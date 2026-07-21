@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">AccessLauncher</string>
+    <string name="voice_nav_service_description">
+        Lets you say \"go home\", \"go back\", or an app\'s name from inside any app,
+        triggered by the Accessibility Button. AccessLauncher never reads what\'s on
+        screen in other apps — it only listens once per tap and acts on what you say.
+    </string>
+</resources>
